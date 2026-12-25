@@ -2,6 +2,7 @@ export const APP_CONFIG = {
   renderer: {
     clearColor: 0x000000,
     maxPixelRatio: 2,
+    lowGraphicsMaxPixels: 960 * 540,
     toneMappingExposure: 0.94,
   },
   camera: {
