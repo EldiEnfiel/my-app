@@ -34,16 +34,15 @@ const searchResults = document.querySelector("#search-results");
 const latitudeValue = document.querySelector("#latitude-value");
 const longitudeValue = document.querySelector("#longitude-value");
 
+const params = new URLSearchParams(window.location.search);
+const lowGraphics = params.get("graphics") === "low";
 const renderer = new THREE.WebGLRenderer({
   canvas,
-  antialias: true,
+  antialias: !lowGraphics,
   alpha: true,
 });
 
-renderer.setPixelRatio(
-  Math.min(window.devicePixelRatio, APP_CONFIG.renderer.maxPixelRatio)
-);
-renderer.setSize(window.innerWidth, window.innerHeight);
+resizeRenderer();
 renderer.setClearColor(APP_CONFIG.renderer.clearColor, 0);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -105,7 +104,7 @@ const viewedLocalPoint = new THREE.Vector3();
 const viewedWorldPoint = new THREE.Vector3();
 const locationLogFocusVector = new THREE.Vector3();
 const locationLogAggregateVector = new THREE.Vector3();
-const debugEnabled = new URLSearchParams(window.location.search).has("debug");
+const debugEnabled = params.has("debug");
 const compactTrafficMediaQuery = window.matchMedia(
   `(max-width: ${APP_CONFIG.trafficInfo.compactBreakpoint}px)`
 );
@@ -306,13 +305,19 @@ canvas.addEventListener("pointerup", handleCanvasPointerUp);
 canvas.addEventListener("pointercancel", handleCanvasPointerCancel);
 canvas.addEventListener("pointerleave", handleCanvasPointerLeave);
 
+function resizeRenderer() {
+  const { innerWidth: width, innerHeight: height, devicePixelRatio } = window;
+  const maxRatio = lowGraphics
+    ? Math.min(1, Math.sqrt(APP_CONFIG.renderer.lowGraphicsMaxPixels / (width * height)))
+    : APP_CONFIG.renderer.maxPixelRatio;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, maxRatio));
+  renderer.setSize(width, height);
+}
+
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, APP_CONFIG.renderer.maxPixelRatio)
-  );
+  resizeRenderer();
   refreshTrafficTooltip();
 });
 
